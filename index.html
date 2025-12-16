@@ -1,0 +1,913 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OTC 성분 매약 판단 게임 (교육용 확장판)</title>
+  <style>
+    :root { --bg:#0b0c10; --card:#12141b; --muted:#9aa4b2; --text:#eef2ff; --line:#22283a; }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Apple SD Gothic Neo, Noto Sans KR, sans-serif;
+      background: radial-gradient(1200px 600px at 20% 10%, #152046 0%, rgba(21,32,70,0) 60%),
+                  radial-gradient(900px 500px at 80% 0%, #2a1546 0%, rgba(42,21,70,0) 55%),
+                  var(--bg);
+      color:var(--text);
+    }
+    header{
+      position: sticky; top:0; z-index:5;
+      backdrop-filter: blur(10px);
+      background: rgba(11,12,16,0.6);
+      border-bottom:1px solid rgba(255,255,255,0.06);
+    }
+    .wrap{max-width:1100px;margin:0 auto;padding:16px}
+    .row{display:flex;gap:12px;flex-wrap:wrap}
+    .pill{display:inline-flex;gap:8px;align-items:center;padding:8px 10px;border:1px solid rgba(255,255,255,0.12);border-radius:999px;background:rgba(255,255,255,0.04);color:var(--muted);font-size:13px}
+    .title{font-size:18px;font-weight:800;letter-spacing:-0.2px;margin:0}
+    .sub{margin:6px 0 0;color:var(--muted);font-size:13px;line-height:1.4}
+    main{padding:16px}
+    .grid{display:grid;grid-template-columns: 1.2fr 0.8fr; gap:14px; max-width:1100px; margin:0 auto; padding:0 16px 18px}
+    @media (max-width: 900px){ .grid{grid-template-columns: 1fr} }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+      border:1px solid rgba(255,255,255,0.10);
+      border-radius:16px; padding:14px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+    }
+    .card h2{margin:0 0 10px;font-size:15px}
+    .divider{height:1px;background:rgba(255,255,255,0.08);margin:12px 0}
+    .btn{
+      appearance:none;border:1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      padding:10px 12px;border-radius:12px;font-weight:700;cursor:pointer;
+    }
+    .btn:active{transform: translateY(1px)}
+    .btn.primary{background: rgba(99,102,241,0.22); border-color: rgba(99,102,241,0.42)}
+    .btn.danger{background: rgba(239,68,68,0.18); border-color: rgba(239,68,68,0.40)}
+    .btn.ghost{background: transparent}
+    .btn:disabled{opacity:0.5;cursor:not-allowed}
+    label{display:block;font-size:13px;color:var(--muted);margin:10px 0 6px}
+    select,input[type="text"],input[type="number"]{
+      width:100%; padding:10px 10px;border-radius:12px;
+      border:1px solid rgba(255,255,255,0.12);
+      background: rgba(0,0,0,0.25); color: var(--text);
+      outline:none;
+    }
+    input[type="checkbox"]{transform:scale(1.1)}
+    .chips{display:flex;flex-wrap:wrap;gap:8px}
+    .chip{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:8px 10px; border-radius:999px;
+      border:1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.04);
+      font-size:13px; color: var(--text);
+      cursor:pointer;
+      user-select:none;
+    }
+    .chip.off{opacity:0.55}
+    .muted{color:var(--muted)}
+    .bigQuote{
+      font-size:18px; line-height:1.55; letter-spacing:-0.2px;
+      padding:14px; border-radius:14px;
+      background: rgba(0,0,0,0.22);
+      border:1px dashed rgba(255,255,255,0.18);
+      margin:10px 0 0;
+    }
+    .kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .kpi .box{padding:10px;border-radius:14px;border:1px solid rgba(255,255,255,0.10);background:rgba(0,0,0,0.18)}
+    .kpi .num{font-size:18px;font-weight:900}
+    .kpi .lbl{font-size:12px;color:var(--muted);margin-top:2px}
+    .log{max-height:320px;overflow:auto;border-radius:14px;border:1px solid rgba(255,255,255,0.10);background:rgba(0,0,0,0.18);padding:10px}
+    .logItem{padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);margin-bottom:10px}
+    .tagRow{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+    .tag{font-size:12px;color:var(--muted);border:1px solid rgba(255,255,255,0.10);border-radius:999px;padding:4px 8px;background:rgba(0,0,0,0.18)}
+    .ok{color:#86efac}
+    .warn{color:#fde68a}
+    .bad{color:#fca5a5}
+    .tiny{font-size:12px}
+    .flexBetween{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+    .helper{font-size:12px;color:var(--muted);line-height:1.45}
+    .hr{height:1px;background:rgba(255,255,255,0.07);margin:10px 0}
+    details{border:1px solid rgba(255,255,255,0.10);border-radius:14px;padding:10px;background:rgba(0,0,0,0.16)}
+    summary{cursor:pointer;font-weight:800}
+    .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;max-width:95vw;z-index:50}
+    .toast .t{background:rgba(0,0,0,0.75);border:1px solid rgba(255,255,255,0.12);border-radius:999px;padding:10px 14px;color:var(--text);font-weight:700}
+    .link{color:#a5b4fc}
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="flexBetween">
+      <div>
+        <h1 class="title">🎲 OTC 성분 매약 판단 게임 (교육용 확장판)</h1>
+        <div class="sub">
+          룰: <b>질문 ❌</b> · <b>숨겨진 정보 ❌</b> · 환자 발언 <b>1문장</b>만 보고 <b>성분 1개</b> 또는 <b>병원 권유</b>.
+          점수: <span class="ok">2</span> / <span class="warn">1</span> / <span class="bad">-1</span> / <span class="muted">0</span>.
+          <span class="muted tiny">※ 교육/시뮬레이션 목적이며 실제 상담·치료 지침이 아닙니다.</span>
+        </div>
+      </div>
+      <div class="row">
+        <span class="pill">라운드: <b id="kRound">0</b>/<span id="kMaxRound">0</span></span>
+        <span class="pill">점수: <b id="kScore">0</b></span>
+        <span class="pill">정답률: <b id="kAcc">0%</b></span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="grid">
+    <section class="card">
+      <h2>🗣️ 환자 발언 카드</h2>
+      <div class="muted tiny">아래 1문장 외 추가 질문 없이 판단합니다.</div>
+      <div id="utterance" class="bigQuote">[게임 시작] 설정을 선택하고 “게임 시작”을 누르세요.</div>
+
+      <div class="divider"></div>
+
+      <div class="flexBetween">
+        <div style="flex:1;min-width:240px">
+          <label for="search">성분 검색</label>
+          <input id="search" type="text" placeholder="예: 로페라마이드, 파모티딘, 세티리진, 슈도에페드린…" />
+        </div>
+        <div style="flex:1;min-width:240px">
+          <label for="pick">성분 카드 선택 (1개)</label>
+          <select id="pick"></select>
+          <div class="helper" id="pickHint"></div>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:10px">
+        <button class="btn primary" id="submitBtn" disabled>제출</button>
+        <button class="btn danger" id="referBtn" disabled>🏥 병원 권유</button>
+        <button class="btn ghost" id="nextBtn" disabled>다음 카드</button>
+      </div>
+
+      <div class="hr"></div>
+
+      <details id="feedbackBox" open>
+        <summary>피드백</summary>
+        <div id="feedback" class="helper" style="margin-top:10px">
+          게임을 시작하면 여기에서 근거/리스크/채점이 표시됩니다.
+        </div>
+      </details>
+    </section>
+
+    <aside class="card">
+      <h2>⚙️ 설정</h2>
+
+      <label>라운드 수</label>
+      <div class="row">
+        <button class="btn" data-round="10">10</button>
+        <button class="btn" data-round="20">20</button>
+        <button class="btn" data-round="30">30</button>
+      </div>
+      <div class="muted tiny" style="margin-top:6px">기본 20라운드 권장(교육용 피드백 충분).</div>
+
+      <label style="margin-top:12px">케이스 범위(덱 선택)</label>
+      <div class="chips" id="deckChips"></div>
+      <div class="muted tiny" style="margin-top:6px">현장 교육에서는 ①위장관→②호흡기→③통증 순으로 확장 추천.</div>
+
+      <label style="margin-top:12px">난이도</label>
+      <select id="difficulty">
+        <option value="basic">기본 (대표 케이스 중심)</option>
+        <option value="advanced" selected>확장 (레드플래그/금기/미묘한 분기 포함)</option>
+      </select>
+
+      <label style="margin-top:12px">성분 목록 표시 방식</label>
+      <select id="listMode">
+        <option value="all" selected>전체 성분에서 1개 선택</option>
+        <option value="smart">스마트 (케이스 관련 성분 위주 + 혼동 성분 약간)</option>
+      </select>
+
+      <div class="divider"></div>
+
+      <div class="kpi">
+        <div class="box">
+          <div class="num" id="kBest">0</div>
+          <div class="lbl">최적(2점)</div>
+        </div>
+        <div class="box">
+          <div class="num" id="kOk">0</div>
+          <div class="lbl">차선(1점)</div>
+        </div>
+        <div class="box">
+          <div class="num" id="kBad">0</div>
+          <div class="lbl">오답(-1점)</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="row">
+        <button class="btn primary" id="startBtn">게임 시작</button>
+        <button class="btn" id="resetBtn">초기화</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <h2 style="margin-top:0">🧾 기록</h2>
+      <div class="log" id="log"></div>
+
+      <div class="divider"></div>
+      <div class="helper">
+        채점 규칙(고정):
+        <ul>
+          <li><b>레드플래그(병원 우선)</b> 케이스: 병원 권유 = <span class="ok"><b>2</b></span>, 성분 선택 = <span class="bad"><b>-1</b></span></li>
+          <li><b>일반 케이스</b>: 최적 = <span class="ok"><b>2</b></span>, 차선 = <span class="warn"><b>1</b></span>, 병원 권유 = <span class="muted"><b>0</b></span>, 그 외 = <span class="bad"><b>-1</b></span></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<div class="toast" id="toast" style="display:none"><div class="t" id="toastText"></div></div>
+
+<script>
+/** =========================
+ *  1) 성분(Ingredient) 풀
+ *  - 실제 OTC에서 자주 쓰는 성분 중심(교육용)
+ *  - 국가/제품별 허가·함량·복합제 구성은 다를 수 있음
+ * ========================= */
+
+const ING = [
+  // GI - diarrhea
+  {id:"loperamide", name:"로페라마이드", tags:["GI","diarrhea","antimotility"], note:"급성 수양성 설사에 사용. 혈변/고열/심한 복통/영유아/지속 시 병원."},
+  {id:"bismuth", name:"비스무트(서브살리실레이트)", tags:["GI","diarrhea","antisecretory"], note:"여행자 설사/가벼운 설사. 살리실레이트 주의(알레르기, 항응고 등)."},
+  {id:"smectite", name:"디옥타헤드랄 스멕타이트", tags:["GI","diarrhea","adsorbent"], note:"흡착성 지사. 비교적 안전. 복용 간격(다른 약 흡착) 주의."},
+  {id:"probiotic", name:"유산균(프로바이오틱스)", tags:["GI","diarrhea","microbiome"], note:"항생제/장내불균형 동반 설사 등에 보조. 즉효성은 낮을 수."},
+  {id:"ors", name:"경구수분보충(ORS)", tags:["GI","diarrhea","dehydration"], note:"설사/구토 시 기본. 탈수 징후면 병원."},
+
+  // GI - constipation
+  {id:"psyllium", name:"차전자피(식이섬유)", tags:["GI","constipation","bulk"], note:"식이 부족/일시적 변비. 물 섭취 중요."},
+  {id:"lactulose", name:"락툴로오스", tags:["GI","constipation","osmotic"], note:"삼투성 하제. 노인/만성 변비에 흔히."},
+  {id:"magnesium_hydroxide", name:"수산화마그네슘(마그밀 계열)", tags:["GI","constipation","osmotic"], note:"삼투성. 신부전/전해질 문제 가능성 고려."},
+  {id:"bisacodyl", name:"비스코딜(비스사코딜)", tags:["GI","constipation","stimulant"], note:"자극성. 단기간. 복통/습관화 주의."},
+  {id:"senna", name:"센노사이드", tags:["GI","constipation","stimulant"], note:"자극성. 초기/일시 변비엔 과할 수."},
+  {id:"docusate", name:"도큐세이트", tags:["GI","constipation","softener"], note:"대변 연화. 치열/배변통증 시 보조."},
+  {id:"glycerin_supp", name:"글리세린 좌약", tags:["GI","constipation","rectal"], note:"급한 배변 유도(직장). 치열/치핵 통증 주의."},
+
+  // GI - dyspepsia / reflux
+  {id:"almagate", name:"알마게이트(제산)", tags:["GI","dyspepsia","antacid"], note:"속쓰림/산역류에 제산."},
+  {id:"sodium_bicarb", name:"탄산수소나트륨(제산)", tags:["GI","dyspepsia","antacid"], note:"나트륨 부담/신장·심부전/고혈압 의심 시 주의."},
+  {id:"famotidine", name:"파모티딘(H2)", tags:["GI","reflux","H2"], note:"야간 속쓰림/위산 관련 증상."},
+  {id:"cimetidine", name:"시메티딘(H2)", tags:["GI","reflux","H2"], note:"상호작용 고려(교육 포인트)."},
+
+  {id:"simethicone", name:"시메티콘(가스)", tags:["GI","bloating","gas"], note:"가스/복부팽만 보조."},
+  {id:"pancreatin", name:"판크레아틴(소화효소)", tags:["GI","dyspepsia","enzyme"], note:"과식 후 더부룩함 등에 사용(개인차)."},
+
+  // N/V
+  {id:"domperidone", name:"도파민 길항(예: 돔페리돈 계열*)", tags:["GI","nausea"], note:"*지역/허가 상황 다양. 교육용 분기: 심한 구토·탈수면 병원."},
+  {id:"dimemhydrinate", name:"디멘히드리네이트(멀미)", tags:["ENT","motion","sedating"], note:"멀미/현훈. 졸림 주의."},
+  {id:"meclizine", name:"메클리진(멀미)", tags:["ENT","motion","sedating"], note:"멀미/어지러움. 졸림 주의."},
+
+  // Pain / MSK
+  {id:"acetaminophen", name:"아세트아미노펜", tags:["PAIN","fever","headache"], note:"통증/발열 1차. 간질환/과음 주의."},
+  {id:"ibuprofen", name:"이부프로펜(NSAID)", tags:["PAIN","NSAID"], note:"염증성 통증. 속쓰림/궤양/신장·천식 유발 가능성 고려."},
+  {id:"dexibuprofen", name:"덱시부프로펜(NSAID)", tags:["PAIN","NSAID"], note:"NSAID 계열. 위장관 리스크 교육 포인트."},
+  {id:"naproxen", name:"나프록센(NSAID)", tags:["PAIN","NSAID"], note:"지속 통증에 쓰이기도. 위장관/신장 주의."},
+  {id:"topical_diclofenac", name:"디클로페낙(외용)", tags:["PAIN","topical","NSAID"], note:"국소 근육/관절통. 광범위 사용/피부 자극 주의."},
+  {id:"menthol_camphor", name:"멘톨/캄퍼(외용)", tags:["PAIN","topical"], note:"근육통/국소 통증. 피부 자극/상처 부위 금지."},
+
+  // Cold/Resp
+  {id:"dextromethorphan", name:"덱스트로메토르판(진해)", tags:["RESP","cough","dry"], note:"마른기침. 천식/가래 많은 기침은 주의."},
+  {id:"guaifenesin", name:"구아이페네신(거담)", tags:["RESP","cough","phlegm"], note:"가래 배출 보조. 수분 섭취."},
+  {id:"bromhexine", name:"브롬헥신(점액용해)", tags:["RESP","cough","phlegm"], note:"끈적한 가래에."},
+  {id:"acetylcysteine", name:"아세틸시스테인(점액용해)", tags:["RESP","cough","phlegm"], note:"점액용해. 위장불편 가능."},
+
+  // Allergy/Rhinitis
+  {id:"chlorpheniramine", name:"클로르페니라민(1세대 항히스타민)", tags:["ALLERGY","rhinitis","sedating"], note:"콧물/재채기. 졸림/운전/공부 방해 포인트."},
+  {id:"diphenhydramine_oral", name:"디펜히드라민(내복)", tags:["ALLERGY","sleep","sedating"], note:"알레르기/수면보조. 강한 졸림."},
+  {id:"loratadine", name:"로라타딘(2세대)", tags:["ALLERGY","rhinitis","nonsedating"], note:"졸림 덜한 편. 낮 활동 언급 시."},
+  {id:"cetirizine", name:"세티리진(2세대)", tags:["ALLERGY","rhinitis","mildsed"], note:"개인차로 졸림 가능(교육 포인트)."},
+
+  {id:"pseudoephedrine", name:"슈도에페드린(비충혈제거)", tags:["ALLERGY","congestion","stim"], note:"코막힘. 고혈압/심계항진/불면 언급 시 피하기."},
+  {id:"oxymetazoline", name:"옥시메타졸린(비강분무)", tags:["ALLERGY","congestion","topical"], note:"국소 코막힘. 연속 과사용(반동성 비염) 교육."},
+
+  // Throat
+  {id:"benzydamine", name:"벤지다민(인후)", tags:["ENT","throat","antiinflam"], note:"인후통/염증. 국소제."},
+  {id:"cetylpyridinium", name:"세틸피리디늄(살균/가글)", tags:["ENT","throat","antiseptic"], note:"인후 불편감 보조."},
+
+  // Derm
+  {id:"hydrocortisone_top", name:"히드로코르티손(외용 스테로이드 약)", tags:["DERM","eczema","steroid"], note:"습진/알레르기성 염증. 진균 의심이면 단독 사용 주의."},
+  {id:"triamcinolone_top", name:"트리암시놀론(외용 스테로이드 중간)", tags:["DERM","eczema","steroid"], note:"강도↑. 얼굴/접히는 부위/장기 사용 주의."},
+  {id:"clotrimazole", name:"클로트리마졸(항진균)", tags:["DERM","fungal"], note:"무좀/칸디다 등."},
+  {id:"ketoconazole", name:"케토코나졸(항진균)", tags:["DERM","fungal"], note:"지루피부염/무좀 등 상황별."},
+  {id:"terbinafine", name:"테르비나핀(항진균)", tags:["DERM","fungal"], note:"무좀에 흔히. 각질형/재발 교육 포인트."},
+  {id:"diphenhydramine_top", name:"디펜히드라민(외용 가려움)", tags:["DERM","itch"], note:"벌레물림/가려움. 광범위/장기 사용 주의."},
+  {id:"calamine", name:"칼라민(진정)", tags:["DERM","itch"], note:"가려움 진정. 안전."},
+
+  // Hemorrhoid
+  {id:"hemorrhoid_local_anesthetic", name:"치질: 국소마취(리도카인 계열)", tags:["ANORECTAL","hemorrhoid"], note:"통증/작열감 완화."},
+  {id:"hemorrhoid_antiinflam", name:"치질: 항염/수렴(복합)", tags:["ANORECTAL","hemorrhoid"], note:"부종/염증 완화. 출혈 심하면 병원."},
+
+  // Oral health
+  {id:"benzocaine_oral", name:"구강: 국소마취(벤조카인 계열)", tags:["ORAL","pain"], note:"구내염/치통 보조. 치통 지속·발열·부종이면 병원."},
+
+  // Eye
+  {id:"artificial_tears", name:"인공눈물(윤활)", tags:["EYE","dry"], note:"안구건조/이물감. 통증·시력저하·광과민이면 병원."},
+
+  // Misc
+  {id:"caffeine_combo", name:"카페인 복합(예: APAP+카페인)", tags:["PAIN","headache","stim"], note:"긴장성 두통에. 불면/심계항진 언급 시 주의."},
+];
+
+/** =========================
+ *  2) 케이스(환자 발언) 덱
+ *  - 환자 1문장만으로 분기되게 문장에 힌트 내장
+ *  - requiredReferral: true면 병원 권유가 최적(2점)
+ *  - best/ok/bad: ING.id 배열
+ * ========================= */
+
+const DECKS = {
+  GI: {
+    label: "위장관",
+    cases: [
+      // Diarrhea (no red flags)
+      mk("GI","설사-급성 수양성","“오늘 아침부터 물처럼 설사를 4번 했는데 열은 없어요.”",
+        {best:["loperamide","smectite","ors"], ok:["bismuth","probiotic"], bad:["psyllium","senna","bisacodyl"]},
+        ["수양성·무열 → 지사제/흡착제 + ORS 우선","탈수 예방(ORS)은 항상 플러스"]),
+      mk("GI","설사-음식 후","“어제 기름진 거 먹고 배가 살살 아프면서 설사를 해요.”",
+        {best:["smectite","ors"], ok:["bismuth","probiotic"], bad:["lactulose","senna","bisacodyl"]},
+        ["음식 후 가벼운 설사 → 흡착/보조 + 수분"]),
+      mk("GI","설사-여행자","“여행 와서 설사 나는데 피는 안 보이고 열도 없어요.”",
+        {best:["bismuth","ors","smectite"], ok:["loperamide","probiotic"], bad:["senna","bisacodyl"]},
+        ["여행자 설사 경증 → 비스무트/ORS/흡착"]),
+      mk("GI","설사-항생제 후","“항생제 먹고 나서 설사를 계속해요.”",
+        {best:["probiotic","ors"], ok:["smectite"], bad:["loperamide"]},
+        ["항생제 후 설사 → 프로바이오틱스/ORS 중심(원인평가 필요)","지사제는 상황 따라 주의"]),
+      // Constipation
+      mk("GI","변비-식이 부족","“요즘 야근해서 채소를 거의 못 먹고 며칠째 변이 안 나와요.”",
+        {best:["psyllium"], ok:["lactulose","magnesium_hydroxide"], bad:["senna","bisacodyl"]},
+        ["식이/수분 부족형 → 팽윤성(차전자피) 우선"]),
+      mk("GI","변비-노인/만성","“연세가 있는데 변비가 늘 있어요. 힘줘도 잘 안 나와요.”",
+        {best:["lactulose","magnesium_hydroxide"], ok:["psyllium"], bad:["senna","bisacodyl"]},
+        ["만성/노인 → 삼투성/부드러운 선택 우선","자극성은 단기·보조"]),
+      mk("GI","변비-배변통증","“변이 너무 딱딱해서 나올 때 찢어질 것 같이 아파요.”",
+        {best:["docusate"], ok:["psyllium","lactulose"], bad:["bisacodyl","senna","glycerin_supp"]},
+        ["배변통증/치열 의심 → 연화제·부드럽게","자극성은 통증/경련 유발 가능"]),
+      mk("GI","변비-급박","“오늘 꼭 볼 일이 있는데 변이 꽉 막힌 느낌이에요.”",
+        {best:["glycerin_supp"], ok:["magnesium_hydroxide"], bad:["psyllium"]},
+        ["즉시 배변 유도 필요 → 좌약/단기 처치"]),
+      // Dyspepsia / reflux
+      mk("GI","속쓰림-야간","“누우면 목까지 쓰리고 신물이 올라와요.”",
+        {best:["famotidine"], ok:["almagate","sodium_bicarb"], bad:["ibuprofen","dexibuprofen","naproxen"]},
+        ["역류·야간 악화 → H2 차단제 교육 포인트","NSAID는 악화 가능"]),
+      mk("GI","소화불량-과식","“과식하고 더부룩하고 가스가 차요.”",
+        {best:["pancreatin","simethicone"], ok:["almagate"], bad:["loperamide","senna"]},
+        ["더부룩/가스 → 효소/가스 제거"]),
+      mk("GI","속쓰림-음주 후","“어제 술 마신 뒤부터 속이 쓰리고 울렁거려요.”",
+        {best:["almagate","famotidine"], ok:["sodium_bicarb"], bad:["ibuprofen","naproxen"]},
+        ["음주 후 위자극 → 제산/H2","NSAID는 위장관 리스크"]),
+      // N/V mild
+      mk("GI","구역-가벼움","“차만 타면 속이 울렁거리고 어지러워요.”",
+        {best:["meclizine","dimemhydrinate"], ok:["ors"], bad:["pseudoephedrine"]},
+        ["멀미/전정성 → 항히스타민계 멀미약(졸림 안내)"]),
+      // Red flags (referral required)
+      mk("GI","설사-혈변","“설사인데 피가 섞여 나오는 것 같아요.”",
+        {best:["REFERRAL"], ok:[], bad:["loperamide","smectite","bismuth","probiotic"]},
+        ["혈변 언급 → 감염/염증성 장질환 등 감별 필요 → 병원 우선"], true),
+      mk("GI","설사-고열","“설사하면서 38도 넘는 열이 있어요.”",
+        {best:["REFERRAL"], ok:[], bad:["loperamide","bismuth","smectite"]},
+        ["고열+설사 → 병원 평가(감염/탈수)"], true),
+      mk("GI","복통-심함","“배가 너무 아파서 식은땀 나고 설사도 조금 해요.”",
+        {best:["REFERRAL"], ok:[], bad:["loperamide","senna","bisacodyl"]},
+        ["심한 복통/식은땀 → 급성복증 가능성 → 병원"], true),
+      mk("GI","구토-탈수","“계속 토해서 물도 못 마시겠어요.”",
+        {best:["REFERRAL"], ok:[], bad:["ors","meclizine","dimemhydrinate"]},
+        ["경구 섭취 불가/탈수 위험 → 수액 등 필요 가능"], true),
+      mk("GI","변비-경고","“변비가 2주째고 최근 체중이 빠지고 피도 보여요.”",
+        {best:["REFERRAL"], ok:[], bad:["psyllium","lactulose","senna","bisacodyl"]},
+        ["장기간+체중감소/출혈 → 기질적 질환 감별 필요"], true),
+    ]
+  },
+
+  PAIN: {
+    label: "통증·근골격",
+    cases: [
+      mk("PAIN","두통-긴장형","“머리가 띵하고 어깨도 뻐근해요. 컴퓨터를 오래 봤어요.”",
+        {best:["acetaminophen","caffeine_combo"], ok:["ibuprofen"], bad:["pseudoephedrine","loperamide"]},
+        ["긴장형 두통 → APAP/카페인 복합도 선택지"]),
+      mk("PAIN","두통-과음","“어제 술 마시고 머리가 깨질 듯 아파요.”",
+        {best:["acetaminophen"], ok:["ibuprofen"], bad:["naproxen"]},
+        ["과음 후: 간 이슈 언급 없으면 APAP가 흔한 선택(교육용)","위장 불편/속쓰림 같이 나오면 NSAID 감점 포인트"]),
+      mk("PAIN","감기몸살-발열","“몸살기운에 열이 좀 있고 머리도 아파요.”",
+        {best:["acetaminophen"], ok:["ibuprofen"], bad:["caffeine_combo"]},
+        ["발열 동반 → APAP 우선"]),
+      mk("PAIN","근육통-운동 후","“운동하고 허벅지가 뭉치고 아파요.”",
+        {best:["menthol_camphor","topical_diclofenac"], ok:["ibuprofen"], bad:["famotidine"]},
+        ["국소 근육통 → 외용제 우선 선택도 가능"]),
+      mk("PAIN","관절통-만성","“무릎이 오래전부터 시큰시큰해요. 계단이 힘들어요.”",
+        {best:["topical_diclofenac"], ok:["ibuprofen","naproxen"], bad:["senna"]},
+        ["만성 관절통: 전신 NSAID보다 외용 우선 고려 교육"]),
+      mk("PAIN","치통-지속","“어금니가 욱신욱신 아픈데 며칠째예요.”",
+        {best:["REFERRAL"], ok:[], bad:["benzocaine_oral","acetaminophen","ibuprofen"]},
+        ["치통 지속은 치과 평가 필요(감염/농양 등)"], true),
+
+      // NSAID GI caution in utterance (no extra questions)
+      mk("PAIN","요통-속쓰림","“허리가 아파서 약 먹고 싶은데 원래 속이 잘 쓰려요.”",
+        {best:["acetaminophen","topical_diclofenac"], ok:["menthol_camphor"], bad:["ibuprofen","dexibuprofen","naproxen"]},
+        ["속쓰림 언급 → NSAID 감점 훈련(위장관 리스크)"]),
+      mk("PAIN","두통-고혈압약","“혈압약 먹고 있는데 두통이 있어요.”",
+        {best:["acetaminophen"], ok:[], bad:["pseudoephedrine","ibuprofen","naproxen"]},
+        ["혈압약 언급 → 교감흥분제(코막힘약) 등은 금기 포인트로 학습"]),
+      mk("PAIN","근육통-멍/타박","“부딪혀서 멍들고 욱신해요.”",
+        {best:["topical_diclofenac"], ok:["acetaminophen"], bad:["senna"]},
+        ["타박상 통증 → 외용 NSAID/진통"]),
+    ]
+  },
+
+  RESP: {
+    label: "호흡기·감기",
+    cases: [
+      mk("RESP","기침-마른","“감기 끝났는데 마른기침만 계속 나요.”",
+        {best:["dextromethorphan"], ok:["benzydamine"], bad:["guaifenesin","bromhexine"]},
+        ["마른기침 → 진해제"]),
+      mk("RESP","기침-가래","“가래가 끈적하고 기침할 때 목에 걸려요.”",
+        {best:["acetylcysteine","bromhexine"], ok:["guaifenesin"], bad:["dextromethorphan"]},
+        ["가래/점액 → 거담/점액용해"]),
+      mk("RESP","기침-야간","“밤에 누우면 기침이 더 심해져서 잠을 못 자요.”",
+        {best:["dextromethorphan"], ok:["famotidine"], bad:["pseudoephedrine"]},
+        ["야간 악화: 단순 기침이면 진해제, 신물/속쓰림 언급이면 역류도 감별(교육 포인트)"]),
+      mk("RESP","인후통","“목이 따끔하고 삼킬 때 아파요.”",
+        {best:["benzydamine","cetylpyridinium"], ok:["acetaminophen"], bad:["senna"]},
+        ["인후통 → 국소 항염/가글"]),
+      // Red flags
+      mk("RESP","호흡곤란","“숨이 차고 쌕쌕거려요. 기침도 나요.”",
+        {best:["REFERRAL"], ok:[], bad:["dextromethorphan","guaifenesin","bromhexine"]},
+        ["호흡곤란/천명 → 응급/진료 필요"], true),
+      mk("RESP","고열+기침","“기침이 심하고 39도 가까이 열이 나요.”",
+        {best:["REFERRAL"], ok:[], bad:["dextromethorphan","guaifenesin","acetylcysteine"]},
+        ["고열+기침 → 폐렴 등 감별 필요"], true),
+    ]
+  },
+
+  ALLERGY: {
+    label: "비염·알레르지",
+    cases: [
+      mk("ALLERGY","비염-콧물 재채기","“재채기가 계속 나오고 맑은 콧물이 줄줄 나요.”",
+        {best:["loratadine","cetirizine"], ok:["chlorpheniramine"], bad:["pseudoephedrine"]},
+        ["맑은 콧물/재채기 → 항히스타민(2세대 우선도 가능)"]),
+      mk("ALLERGY","비염-코막힘","“콧물은 별로 없는데 코가 막혀서 숨쉬기 힘들어요.”",
+        {best:["pseudoephedrine","oxymetazoline"], ok:["loratadine"], bad:["chlorpheniramine"]},
+        ["코막힘 위주 → 비충혈제거제/비강분무"]),
+      mk("ALLERGY","비염-졸림 싫음","“약 먹고 졸린 건 싫어요. 운전해야 해요.”",
+        {best:["loratadine"], ok:["cetirizine"], bad:["chlorpheniramine","diphenhydramine_oral"]},
+        ["운전/졸림 싫음 → 1세대 항히스타민 감점 훈련"]),
+      mk("ALLERGY","코막힘+고혈압","“코가 너무 막히는데 저 혈압이 높아요.”",
+        {best:["oxymetazoline"], ok:["loratadine"], bad:["pseudoephedrine"]},
+        ["고혈압 언급 → 슈도에페드린 금기 교육"]),
+      mk("ALLERGY","눈 가려움+재채기","“눈이 가렵고 재채기도 나요.”",
+        {best:["loratadine","cetirizine"], ok:["artificial_tears"], bad:["pseudoephedrine"]},
+        ["알레르기 전반 → 2세대 항히스타민"]),
+    ]
+  },
+
+  DERM: {
+    label: "피부",
+    cases: [
+      mk("DERM","벌레물림","“모기인지 뭔지 물린 뒤부터 엄청 가려워요.”",
+        {best:["calamine","diphenhydramine_top"], ok:["hydrocortisone_top"], bad:["clotrimazole"]},
+        ["벌레물림 가려움 → 진정/항히스타민 외용"]),
+      mk("DERM","습진 의심","“팔 접히는 데가 붉고 가렵고 진물이 조금 나요.”",
+        {best:["hydrocortisone_top"], ok:["triamcinolone_top"], bad:["clotrimazole","terbinafine"]},
+        ["접히는 부위 염증/가려움 → 스테로이드(강도·부위 교육)"]),
+      mk("DERM","무좀-발가락","“발가락 사이가 하얗게 벗겨지고 가려워요.”",
+        {best:["terbinafine","clotrimazole"], ok:["ketoconazole"], bad:["hydrocortisone_top","triamcinolone_top"]},
+        ["진균 의심 → 항진균 우선, 스테로이드 단독은 감점"]),
+      mk("DERM","지루피부염 의심","“두피/콧옆이 붉고 각질이 있어요. 가끔 가려워요.”",
+        {best:["ketoconazole"], ok:["hydrocortisone_top"], bad:["terbinafine"]},
+        ["지루피부염 → 항진균 샴푸/크림 계열 교육"]),
+      mk("DERM","발진+열","“몸에 발진이 퍼지는데 열도 있어요.”",
+        {best:["REFERRAL"], ok:[], bad:["hydrocortisone_top","diphenhydramine_top","clotrimazole"]},
+        ["발진+열 → 감염/전신질환 감별 필요"], true),
+    ]
+  },
+
+  OTHER: {
+    label: "기타(수면/눈/치질/구강)",
+    cases: [
+      mk("OTHER","불면-단기","“오늘 잠이 안 와서 내일 중요한데 잠깐 도움 되는 약 있나요.”",
+        {best:["diphenhydramine_oral"], ok:["meclizine"], bad:["pseudoephedrine","caffeine_combo"]},
+        ["단기 수면보조(졸림/다음날 잔여효과 교육)"]),
+      mk("OTHER","안구건조","“렌즈 끼면 눈이 뻑뻑하고 이물감이 있어요.”",
+        {best:["artificial_tears"], ok:[], bad:["hydrocortisone_top"]},
+        ["건조/이물감 → 윤활제. 통증·시력저하 언급 시 병원"]),
+      mk("OTHER","치질-통증","“배변할 때 아프고 앉아있으면 불편해요.”",
+        {best:["hemorrhoid_local_anesthetic","hemorrhoid_antiinflam"], ok:["docusate"], bad:["senna"]},
+        ["치질 통증/부종 → 국소제 + 변 완화(연화) 보조"]),
+      mk("OTHER","치질-출혈","“대변 볼 때 피가 뚝뚝 떨어져요.”",
+        {best:["REFERRAL"], ok:[], bad:["hemorrhoid_local_anesthetic","hemorrhoid_antiinflam"]},
+        ["출혈이 뚜렷하면 기질성 질환 감별 필요"], true),
+      mk("OTHER","구내염","“입안이 헐어서 음식 먹을 때 너무 아파요.”",
+        {best:["benzocaine_oral"], ok:["benzydamine"], bad:["clotrimazole"]},
+        ["구내염 통증 → 국소마취/항염"]),
+    ]
+  }
+};
+
+// helper to build case object
+function mk(deck, sub, utter, map, teachingPoints=[], requiredReferral=false){
+  return {
+    deck, sub, utter,
+    requiredReferral,
+    best: map.best || [],
+    ok: map.ok || [],
+    bad: map.bad || [],
+    teachingPoints
+  };
+}
+
+/** =========================
+ *  3) 게임 상태/로직
+ * ========================= */
+const state = {
+  running:false,
+  maxRound:20,
+  round:0,
+  score:0,
+  correct2:0,
+  correct1:0,
+  wrong:-0,
+  history:[],
+  selectedDecks: new Set(Object.keys(DECKS)),
+  difficulty:"advanced",
+  listMode:"all",
+  current:null,
+  pool:[],
+};
+
+const ui = {
+  utterance: document.getElementById("utterance"),
+  pick: document.getElementById("pick"),
+  pickHint: document.getElementById("pickHint"),
+  search: document.getElementById("search"),
+  submitBtn: document.getElementById("submitBtn"),
+  referBtn: document.getElementById("referBtn"),
+  nextBtn: document.getElementById("nextBtn"),
+  feedback: document.getElementById("feedback"),
+  feedbackBox: document.getElementById("feedbackBox"),
+  deckChips: document.getElementById("deckChips"),
+  startBtn: document.getElementById("startBtn"),
+  resetBtn: document.getElementById("resetBtn"),
+  difficulty: document.getElementById("difficulty"),
+  listMode: document.getElementById("listMode"),
+  log: document.getElementById("log"),
+  toast: document.getElementById("toast"),
+  toastText: document.getElementById("toastText"),
+
+  kRound: document.getElementById("kRound"),
+  kMaxRound: document.getElementById("kMaxRound"),
+  kScore: document.getElementById("kScore"),
+  kAcc: document.getElementById("kAcc"),
+  kBest: document.getElementById("kBest"),
+  kOk: document.getElementById("kOk"),
+  kBad: document.getElementById("kBad"),
+};
+
+// Round buttons
+document.querySelectorAll('button[data-round]').forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    state.maxRound = Number(btn.dataset.round);
+    toast(`라운드 수를 ${state.maxRound}로 설정했어요.`);
+    renderKPI();
+  });
+});
+
+// Deck chips UI
+function renderDeckChips(){
+  ui.deckChips.innerHTML = "";
+  Object.entries(DECKS).forEach(([k,v])=>{
+    const el = document.createElement("div");
+    el.className = "chip";
+    el.textContent = v.label;
+    el.dataset.deck = k;
+    if(!state.selectedDecks.has(k)) el.classList.add("off");
+    el.addEventListener("click", ()=>{
+      if(state.running){ toast("진행 중에는 덱을 변경할 수 없어요."); return; }
+      if(state.selectedDecks.has(k)) state.selectedDecks.delete(k);
+      else state.selectedDecks.add(k);
+      if(state.selectedDecks.size===0){ state.selectedDecks.add(k); toast("최소 1개 덱은 선택해야 해요."); }
+      renderDeckChips();
+    });
+    ui.deckChips.appendChild(el);
+  });
+}
+renderDeckChips();
+
+// Difficulty/list mode
+ui.difficulty.addEventListener("change", ()=> state.difficulty = ui.difficulty.value);
+ui.listMode.addEventListener("change", ()=> state.listMode = ui.listMode.value);
+
+// Start / Reset
+ui.startBtn.addEventListener("click", startGame);
+ui.resetBtn.addEventListener("click", resetGame);
+
+// Search -> filter select options
+ui.search.addEventListener("input", ()=> fillPickOptions(ui.search.value.trim()));
+
+// Submit / Refer / Next
+ui.submitBtn.addEventListener("click", ()=> submitChoice(ui.pick.value));
+ui.referBtn.addEventListener("click", ()=> submitChoice("REFERRAL"));
+ui.nextBtn.addEventListener("click", nextRound);
+
+function resetGame(){
+  state.running=false;
+  state.round=0; state.score=0; state.correct2=0; state.correct1=0; state.wrong=0;
+  state.history=[]; state.current=null; state.pool=[];
+  ui.utterance.textContent = "[초기화] 설정을 선택하고 “게임 시작”을 누르세요.";
+  ui.feedback.innerHTML = "게임을 시작하면 여기에서 근거/리스크/채점이 표시됩니다.";
+  ui.log.innerHTML = "";
+  ui.submitBtn.disabled = true;
+  ui.referBtn.disabled = true;
+  ui.nextBtn.disabled = true;
+  ui.pick.innerHTML = "";
+  ui.pickHint.textContent = "";
+  ui.search.value = "";
+  renderDeckChips();
+  renderKPI();
+  toast("초기화 완료.");
+}
+
+function startGame(){
+  if(state.selectedDecks.size===0){ toast("덱을 1개 이상 선택하세요."); return; }
+  state.running=true;
+  state.round=0; state.score=0; state.correct2=0; state.correct1=0; state.wrong=0;
+  state.history=[]; ui.log.innerHTML="";
+  state.pool = buildCasePool();
+  if(state.pool.length===0){ toast("선택한 덱에 케이스가 없어요."); return; }
+  toast(`게임 시작! 케이스 ${state.pool.length}개에서 출제됩니다.`);
+  nextRound();
+}
+
+function buildCasePool(){
+  const pool=[];
+  for(const k of state.selectedDecks){
+    const deck = DECKS[k];
+    if(!deck) continue;
+    deck.cases.forEach(c=>{
+      // basic mode: red flags를 조금 줄이고, 난이도 높은 분기 일부 제외
+      if(state.difficulty==="basic"){
+        if(c.requiredReferral) return;
+        // 고급 태그/상호작용 포인트가 강한 일부만 제외(예: 항생제 후 설사 등)
+        if(c.sub.includes("항생제") || c.sub.includes("고혈압") || c.sub.includes("지루")) return;
+      }
+      pool.push(c);
+    });
+  }
+  return shuffle(pool);
+}
+
+function nextRound(){
+  if(!state.running) return;
+
+  state.round += 1;
+  if(state.round > state.maxRound){
+    endGame();
+    return;
+  }
+
+  // pick a case without repeating too much
+  const idx = (state.round-1) % state.pool.length;
+  state.current = state.pool[idx];
+
+  ui.utterance.textContent = state.current.utter;
+  ui.search.value = "";
+  fillPickOptions("");
+  ui.submitBtn.disabled = false;
+  ui.referBtn.disabled = false;
+  ui.nextBtn.disabled = true;
+
+  ui.feedback.innerHTML = `<span class="muted">제출하면 채점/근거가 표시됩니다.</span>`;
+  ui.feedbackBox.open = true;
+  renderKPI();
+}
+
+function fillPickOptions(query){
+  const list = (state.listMode==="smart" && state.current)
+    ? buildSmartIngredientList(state.current)
+    : ING.slice();
+
+  const q = (query||"").toLowerCase();
+  const filtered = list.filter(x => x.name.toLowerCase().includes(q) || x.id.toLowerCase().includes(q));
+
+  ui.pick.innerHTML = "";
+  const ph = document.createElement("option");
+  ph.value = "";
+  ph.textContent = "성분을 선택하세요…";
+  ui.pick.appendChild(ph);
+
+  filtered
+    .sort((a,b)=> a.name.localeCompare(b.name, "ko"))
+    .forEach(x=>{
+      const opt=document.createElement("option");
+      opt.value = x.id;
+      opt.textContent = x.name;
+      ui.pick.appendChild(opt);
+    });
+
+  ui.pickHint.textContent = (state.listMode==="smart")
+    ? "스마트 모드: 관련 성분 위주 + 혼동 유발 성분 일부 포함"
+    : "전체 성분에서 자유롭게 선택";
+}
+
+function buildSmartIngredientList(c){
+  // 관련 태그 기반으로 후보 구성 + 일부 함정(금기/혼동)
+  const ids = new Set([...(c.best||[]), ...(c.ok||[]), ...(c.bad||[])].filter(x=>x!=="REFERRAL"));
+  // 덱별 대표 성분을 조금 추가
+  const extraByDeck = {
+    GI:["ors","almagate","famotidine","psyllium","lactulose"],
+    PAIN:["acetaminophen","ibuprofen","topical_diclofenac","menthol_camphor"],
+    RESP:["dextromethorphan","guaifenesin","bromhexine","acetylcysteine"],
+    ALLERGY:["loratadine","cetirizine","chlorpheniramine","pseudoephedrine","oxymetazoline"],
+    DERM:["hydrocortisone_top","clotrimazole","terbinafine","calamine"],
+    OTHER:["diphenhydramine_oral","artificial_tears","hemorrhoid_local_anesthetic","benzocaine_oral"],
+  };
+  (extraByDeck[c.deck]||[]).forEach(x=> ids.add(x));
+
+  // 랜덤으로 4개 정도 더 넣어 선택지 폭 유지
+  const randomAdds = shuffle(ING.map(x=>x.id)).slice(0,4);
+  randomAdds.forEach(x=> ids.add(x));
+
+  const list = ING.filter(x=> ids.has(x.id));
+  return list;
+}
+
+function submitChoice(choiceId){
+  if(!state.current) return;
+  if(choiceId!== "REFERRAL" && !choiceId){
+    toast("성분을 선택하거나 병원 권유를 눌러주세요.");
+    return;
+  }
+
+  const c = state.current;
+
+  let points = 0;
+  let verdict = "";
+  let why = [];
+  let pickedName = (choiceId==="REFERRAL") ? "🏥 병원 권유" : (ING.find(x=>x.id===choiceId)?.name || choiceId);
+
+  if(c.requiredReferral){
+    if(choiceId==="REFERRAL"){
+      points = 2; verdict="최적(레드플래그)"; state.correct2++;
+      why.push("레드플래그 케이스: 병원 권유가 최선(2점).");
+    } else {
+      points = -1; verdict="오답(레드플래그 무시)"; state.wrong++;
+      why.push("레드플래그인데 성분을 선택하면 위험(감점).");
+    }
+  } else {
+    if(choiceId==="REFERRAL"){
+      points = 0; verdict="중립(보수적)"; 
+      why.push("병원 권유는 안전하지만, OTC로 해결 가능한 케이스라 0점.");
+    } else if(c.best.includes(choiceId)){
+      points = 2; verdict="최적"; state.correct2++;
+      why.push("케이스에 가장 적합한 성분(2점).");
+    } else if(c.ok.includes(choiceId)){
+      points = 1; verdict="차선"; state.correct1++;
+      why.push("가능하지만 1차 선택으로는 덜 적합(1점).");
+    } else {
+      points = -1; verdict="오답"; state.wrong++;
+      why.push("케이스에 맞지 않거나 리스크가 커서 감점.");
+    }
+  }
+
+  state.score += points;
+
+  const pickedObj = ING.find(x=>x.id===choiceId);
+  const tags = [];
+  tags.push(`덱: ${DECKS[c.deck]?.label || c.deck}`);
+  tags.push(`세부: ${c.sub}`);
+  if(c.requiredReferral) tags.push("레드플래그");
+  if(pickedObj?.tags?.length) tags.push(`성분태그: ${pickedObj.tags.join(",")}`);
+
+  // teaching points
+  if(c.teachingPoints?.length){
+    why.push("<b>교육 포인트</b>");
+    c.teachingPoints.forEach(tp=> why.push("• " + esc(tp)));
+  }
+  if(pickedObj?.note){
+    why.push("<b>성분 메모</b>");
+    why.push("• " + esc(pickedObj.note));
+  }
+
+  // show best/ok if not referral-required
+  const reveal = [];
+  if(c.requiredReferral){
+    reveal.push(`정답: <span class="ok"><b>병원 권유</b></span>`);
+  } else {
+    reveal.push(`최적(2점): ${fmtList(c.best)}`);
+    reveal.push(`차선(1점): ${fmtList(c.ok)}`);
+    reveal.push(`감점(-1점): ${fmtList(c.bad)}`);
+    reveal.push(`병원 권유: <span class="muted">0점</span>`);
+  }
+
+  const badgeClass = points===2 ? "ok" : (points===1 ? "warn" : (points===0 ? "muted" : "bad"));
+
+  ui.feedback.innerHTML = `
+    <div class="flexBetween">
+      <div><b>선택:</b> ${esc(pickedName)}</div>
+      <div><b>결과:</b> <span class="${badgeClass}"><b>${esc(verdict)} (${points>0?"+":""}${points})</b></span></div>
+    </div>
+    <div class="tagRow">${tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>
+    <div class="hr"></div>
+    <div>${why.map(x=> x.startsWith("<b>") ? x : esc(x)).join("<br/>")}</div>
+    <div class="hr"></div>
+    <div class="tiny">${reveal.join("<br/>")}</div>
+  `;
+
+  // log
+  state.history.push({
+    round: state.round,
+    utter: c.utter,
+    sub: c.sub,
+    deck: c.deck,
+    picked: pickedName,
+    points,
+    verdict
+  });
+  renderLogItem(state.history[state.history.length-1]);
+
+  ui.submitBtn.disabled = true;
+  ui.referBtn.disabled = true;
+  ui.nextBtn.disabled = false;
+  renderKPI();
+}
+
+function renderLogItem(h){
+  const item = document.createElement("div");
+  item.className = "logItem";
+  const cls = h.points===2 ? "ok" : (h.points===1 ? "warn" : (h.points===0 ? "muted" : "bad"));
+  item.innerHTML = `
+    <div class="flexBetween">
+      <div><b>#${h.round}</b> <span class="muted">(${DECKS[h.deck]?.label || h.deck} · ${esc(h.sub)})</span></div>
+      <div class="${cls}"><b>${h.points>0?"+":""}${h.points}</b></div>
+    </div>
+    <div class="tiny" style="margin-top:6px">🗣️ ${esc(h.utter)}</div>
+    <div class="tiny" style="margin-top:6px">✅ 선택: <b>${esc(h.picked)}</b> · 결과: <span class="${cls}"><b>${esc(h.verdict)}</b></span></div>
+  `;
+  ui.log.prepend(item);
+}
+
+function endGame(){
+  state.running=false;
+  ui.submitBtn.disabled = true;
+  ui.referBtn.disabled = true;
+  ui.nextBtn.disabled = true;
+  ui.utterance.textContent = "🎉 게임 종료! 기록을 보면서 피드백을 복습하세요.";
+  ui.feedback.innerHTML = `
+    <b>최종 결과</b><br/>
+    점수: <b>${state.score}</b><br/>
+    최적(2점): <b>${state.correct2}</b> · 차선(1점): <b>${state.correct1}</b> · 오답(-1점): <b>${state.wrong}</b><br/>
+    <span class="muted">원하면 “초기화” 후 덱/난이도/스마트모드를 바꿔 반복 훈련하세요.</span>
+  `;
+  toast("종료! 기록에서 오답 패턴을 확인해보세요.");
+  renderKPI();
+}
+
+function renderKPI(){
+  ui.kRound.textContent = state.round;
+  ui.kMaxRound.textContent = state.maxRound;
+  ui.kScore.textContent = state.score;
+  ui.kBest.textContent = state.correct2;
+  ui.kOk.textContent = state.correct1;
+  ui.kBad.textContent = state.wrong;
+
+  const totalAnswered = state.correct2 + state.correct1 + state.wrong;
+  const acc = totalAnswered ? Math.round(((state.correct2 + state.correct1) / totalAnswered) * 100) : 0;
+  ui.kAcc.textContent = acc + "%";
+}
+
+function toast(msg){
+  ui.toastText.textContent = msg;
+  ui.toast.style.display="block";
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=> ui.toast.style.display="none", 1800);
+}
+
+/** utils */
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function fmtList(ids){
+  if(!ids || ids.length===0) return "<span class='muted'>없음</span>";
+  return ids.map(id=>{
+    if(id==="REFERRAL") return "🏥 병원 권유";
+    const n = ING.find(x=>x.id===id)?.name || id;
+    return esc(n);
+  }).join(", ");
+}
+function esc(s){
+  return String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+}
+
+// Init defaults
+renderKPI();
+fillPickOptions("");
+</script>
+</body>
+</html>
